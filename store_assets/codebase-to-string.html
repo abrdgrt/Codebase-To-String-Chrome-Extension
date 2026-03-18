@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codebase to String | StateSpeed Solutions</title>
+    <meta name="description"
+        content="Convert codebases to LLM-ready text with token counting, smart formatting, and context optimization.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-card: #16161f;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent: #6366f1;
+            /* Purple/Indigo to match extension */
+            --accent-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --border: rgba(255, 255, 255, 0.08);
+            --gradient-text: linear-gradient(135deg, #a78bfa, #818cf8);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 32px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 120px 40px 80px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--accent);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .cta-button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        /* Features Grid */
+        .features {
+            padding: 80px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .section-heading {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.2s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 80px 40px;
+            background: var(--bg-secondary);
+        }
+
+        .steps {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            white-space: pre-line;
+        }
+
+        /* Privacy Policy */
+        .privacy {
+            padding: 80px 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .privacy-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 48px;
+        }
+
+        .privacy h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .privacy .last-updated {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .privacy h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--accent);
+        }
+
+        .privacy p,
+        .privacy ul {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .privacy ul {
+            padding-left: 24px;
+        }
+
+        .privacy li {
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .copyright a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 16px 20px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .hero {
+                padding: 80px 20px 60px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .features,
+            .how-it-works,
+            .privacy {
+                padding: 60px 20px;
+            }
+
+            .privacy-content {
+                padding: 32px 24px;
+            }
+
+            .step {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="#" class="logo">
+            <span>StateSpeed</span> Solutions
+        </a>
+        <nav>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#">← Back to Main</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-icon">📄</div>
+            <h1>Codebase to String</h1>
+            <p>Convert your entire project into LLM-ready context chunks. Optimized for ChatGPT, Claude, and Gemini.</p>
+            <a href="#" class="cta-button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17,8 12,3 7,8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                Add to Chrome — Free
+            </a>
+        </section>
+
+        <section id="features" class="features">
+            <p class="section-title">Features</p>
+            <h2 class="section-heading">Context Prep, Automagically</h2>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Dual Upload Mode</h3>
+                    <p>Drag & drop ZIP archives or select local folders directly. We handle the extraction and traversal
+                        for you.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Token Intelligence</h3>
+                    <p>See live token counts (GPT-4 estimated). Auto-split huge codebases into 32k/128k chunks to fit
+                        any context window.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <h3>Smart Formatting</h3>
+                    <p>Generate clean Markdown with syntax highlighting. We strip comments and blank lines to save you
+                        20-30% on token costs.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Privacy First</h3>
+                    <p>Local processing only. Your proprietary code never leaves your browser until you choose to copy
+                        it.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Sensitive Data Watchdog</h3>
+                    <p>Automatically scans for API keys and secrets before outputting logic. Prevents accidental
+                        leakage.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌑</div>
+                    <h3>Dark Mode UI</h3>
+                    <p>Built for developers, by developers. A clean, glassmorphic dark interface that fits right into
+                        your workflow.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="how-it-works">
+            <p class="section-title">How It Works</p>
+            <h2 class="section-heading">From Folder to Prompt in Seconds</h2>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Select Your Source</h3>
+                        <p>Drag a project folder or a ZIP file into the extension window.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Filter & Optimize</h3>
+                        <p>Configure which files to include (e.g., .js, .py) and exclude distractions (node_modules).
+                            Enable comment stripping to save space.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Get Your Context</h3>
+                        <p>Instantly get a single formatted string. If it's too large, it receives smart chunking. Click
+                            "Copy" and paste into your LLM.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="privacy" class="privacy">
+            <div class="privacy-content">
+                <h2>Privacy Policy</h2>
+                <p class="last-updated">Last updated: January 2026</p>
+
+                <h3>1. Data Collection</h3>
+                <p>Codebase to String ("the Extension") does not collect, transmit, or store any personal user data,
+                    source code, or file contents on any external servers.</p>
+
+                <h3>2. Local Processing</h3>
+                <p>All file processing, including ZIP extraction, text conversion, and token estimation, is performed
+                    entirely locally within your web browser. Your code never leaves your device.</p>
+
+                <h3>3. Local Storage</h3>
+                <p>The Extension uses your browser's local storage (chrome.storage.local) solely to save your
+                    configuration preferences, such as:</p>
+                <ul>
+                    <li>Theme settings (Light/Dark mode)</li>
+                    <li>Token budget limits</li>
+                    <li>File extension filters</li>
+                    <li>Directory exclusion patterns</li>
+                </ul>
+
+                <h3>4. Third-Party Services</h3>
+                <p>The Extension does not use any third-party analytics or tracking services.</p>
+
+                <h3>5. Contact</h3>
+                <p>If you have questions about this privacy policy, please contact the developer via the Chrome Web
+                    Store support page.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-logo">
+            <span
+                style="background: var(--gradient-text); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">StateSpeed</span>
+            Solutions
+        </div>
+        <div class="footer-links">
+            <a href="#features">Features</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#">Support</a>
+        </div>
+        <p class="copyright">
+            © 2026 <a href="#">StateSpeed Solutions</a>. All rights reserved.
+        </p>
+    </footer>
+</body>
+
+</html>

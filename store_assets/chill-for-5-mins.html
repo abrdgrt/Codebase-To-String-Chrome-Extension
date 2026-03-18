@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chill for 5 mins | StateSpeed Solutions</title>
+    <meta name="description"
+        content="A smart productivity Chrome extension that gives you 5 minutes on distracting websites before gently blocking them.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-card: #16161f;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-glow: rgba(139, 92, 246, 0.3);
+            --border: rgba(255, 255, 255, 0.08);
+            --gradient-text: linear-gradient(135deg, #a78bfa, #818cf8);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 32px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 120px 40px 80px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--accent);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .cta-button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        /* Features Grid */
+        .features {
+            padding: 80px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .section-heading {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.2s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 80px 40px;
+            background: var(--bg-secondary);
+        }
+
+        .steps {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Privacy Policy */
+        .privacy {
+            padding: 80px 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .privacy-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 48px;
+        }
+
+        .privacy h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .privacy .last-updated {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .privacy h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--accent);
+        }
+
+        .privacy p,
+        .privacy ul {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .privacy ul {
+            padding-left: 24px;
+        }
+
+        .privacy li {
+            margin-bottom: 8px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .copyright a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 16px 20px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .hero {
+                padding: 80px 20px 60px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .features,
+            .how-it-works,
+            .privacy {
+                padding: 60px 20px;
+            }
+
+            .privacy-content {
+                padding: 32px 24px;
+            }
+
+            .step {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="https://statespeed.solutions" class="logo">
+            <span>StateSpeed</span> Solutions
+        </a>
+        <nav>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="https://statespeed.solutions">← Back to Main</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-icon">⏱️</div>
+            <h1>Chill for 5 mins</h1>
+            <p>A smart productivity extension that gives you 5 minutes on distracting websites before gently blocking
+                them. Time only counts when you're actually looking.</p>
+            <a href="#" class="cta-button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm0 22C6.5 22 2 17.5 2 12S6.5 2 12 2s10 4.5 10 10-4.5 10-10 10z" />
+                    <path
+                        d="M12 6c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
+                </svg>
+                Add to Chrome — Free
+            </a>
+        </section>
+
+        <section id="features" class="features">
+            <p class="section-title">Features</p>
+            <h2 class="section-heading">Take Control of Your Scroll Time</h2>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <h3>Active Tab Tracking</h3>
+                    <p>Timer only runs when you're actually looking at the tab. Switch tabs and the timer pauses
+                        automatically.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⏰</div>
+                    <h3>Per-Site Timers</h3>
+                    <p>Each tracked site gets its own independent 5 or 10 minute budget. Or pool them all together in
+                        shared mode.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Auto-Reset</h3>
+                    <p>Timers automatically reset every 1-2 hours. Fresh time for a new focus session.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3>Typing Challenge</h3>
+                    <p>Need more time? Complete a typing challenge to earn it. Designed to prevent impulsive bypassing.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Real-Time Display</h3>
+                    <p>See your remaining time at a glance in the popup. Live countdown updates every second.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎛️</div>
+                    <h3>Fully Customizable</h3>
+                    <p>Add your own sites, adjust time limits, choose between per-site or shared mode.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="how-it-works">
+            <p class="section-title">How It Works</p>
+            <h2 class="section-heading">Simple, Effective, Respectful</h2>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Visit a Tracked Site</h3>
+                        <p>Open YouTube, Twitter, Reddit, or any site from your configured list. Your 5-minute timer
+                            starts counting.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Timer Pauses When You Work</h3>
+                        <p>Switch to another tab or window? The timer automatically pauses. Your chill time is
+                            preserved.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Get Gently Blocked</h3>
+                        <p>When time's up, a sleek overlay appears. No harsh interruptions — just a gentle reminder to
+                            refocus.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Earn More Time (If Needed)</h3>
+                        <p>Complete a typing challenge to reset your timer. Or wait for the automatic hourly reset.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="privacy" class="privacy">
+            <div class="privacy-content">
+                <h2>Privacy Policy</h2>
+                <p class="last-updated">Last updated: January 2026</p>
+
+                <h3>What Data We Collect</h3>
+                <p>Chill for 5 mins stores the following data locally on your device:</p>
+                <ul>
+                    <li>User preferences (time limits, settings, enabled state)</li>
+                    <li>List of tracked websites you configure</li>
+                    <li>Time spent on tracked websites during active sessions</li>
+                </ul>
+
+                <h3>How Data Is Stored</h3>
+                <p>All data is stored locally using Chrome's storage.local API. No data is transmitted to external
+                    servers. Your browsing information never leaves your device.</p>
+
+                <h3>Data Sharing</h3>
+                <p>We do not collect, transmit, or share any user data with third parties. The extension operates
+                    entirely offline and makes no network requests.</p>
+
+                <h3>Analytics</h3>
+                <p>This extension does not include any analytics, tracking pixels, or telemetry. We cannot see how you
+                    use the extension.</p>
+
+                <h3>Permissions Explained</h3>
+                <ul>
+                    <li><strong>storage</strong> — Save your settings and time data locally</li>
+                    <li><strong>tabs</strong> — Detect when you switch tabs to pause/resume timers</li>
+                    <li><strong>activeTab</strong> — Read the current URL to check if it's a tracked site</li>
+                    <li><strong>alarms</strong> — Update the badge icon periodically</li>
+                    <li><strong>host permissions</strong> — Inject the blocking overlay on tracked sites</li>
+                </ul>
+
+                <h3>Contact</h3>
+                <p>For privacy questions or concerns, contact us at <a href="mailto:support@statespeed.solutions"
+                        style="color: var(--accent);">support@statespeed.solutions</a></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-logo">
+            <span
+                style="background: var(--gradient-text); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">StateSpeed</span>
+            Solutions
+        </div>
+        <div class="footer-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="https://statespeed.solutions">Main Website</a>
+        </div>
+        <p class="copyright">
+            © 2026 <a href="https://statespeed.solutions">StateSpeed Solutions</a>. All rights reserved.
+        </p>
+    </footer>
+</body>
+
+</html>

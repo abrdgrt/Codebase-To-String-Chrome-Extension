@@ -1,0 +1,38 @@
+# Ignore Windows-specific files
+Thumbs.db
+Desktop.ini
+
+# Ignore macOS-specific files
+.DS_Store
+
+# Ignore editor-specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ignore dependency and build files
+node_modules/
+dist/
+build/
+*.log
+
+# Ignore extension-specific release files
+*.zip
+*.crx
+
+# Ignore binary files unless explicitly needed
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+!icons/*.png
+!hero.png
+
+# Ignore other common local files
+.env
+.npmrc
+.yarnrc
+package-lock.json
+yarn.lock
